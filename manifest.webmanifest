@@ -1,0 +1,14 @@
+{
+  "name":"Fundaciones · Clase 2 · Laboratorio de esfuerzos",
+  "short_name":"Fundaciones C2",
+  "description":"Laboratorio interactivo sobre estado de esfuerzos, orientación de planos y esfuerzo efectivo.",
+  "start_url":"./index.html",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#030e19",
+  "theme_color":"#041321",
+  "icons":[
+    {"src":"assets/icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"assets/icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
+}

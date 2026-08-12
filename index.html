@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#041321">
+  <meta name="description" content="Laboratorio interactivo de estado de esfuerzos, orientación de planos y esfuerzo efectivo para Fundaciones · Clase 2.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Fundaciones · Clase 2 · Laboratorio de esfuerzos</title>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="Navegación del laboratorio">
+    <div class="brand">
+      <div class="brand-mark">F</div>
+      <div class="brand-copy"><strong>FUNDACIONES</strong><span>INGENIERÍA CIVIL</span></div>
+      <button class="icon-btn sidebar-close" id="sidebarClose" aria-label="Cerrar menú">×</button>
+    </div>
+    <div class="class-label">CLASE 2 · LABORATORIO</div>
+    <nav class="side-nav" id="sideNav"></nav>
+    <div class="sidebar-bottom">
+      <div class="tip-card"><span class="tip-icon">◉</span><div><b>IDEA CENTRAL</b><p>Un mismo punto puede requerir varias componentes y su lectura depende del plano considerado.</p></div></div>
+      <div class="progress-card"><span>PROGRESO</span><strong id="progressText">1 / 5</strong><div class="progress-track"><i id="progressFill"></i></div></div>
+    </div>
+  </aside>
+  <button class="sidebar-backdrop" id="sidebarBackdrop" aria-label="Cerrar menú"></button>
+
+  <header class="topbar">
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Abrir menú">☰</button>
+    <div class="topbar-title">
+      <div class="breadcrumb"><b>CLASE 2</b><span>›</span><span id="breadcrumbTitle">Explorar fuerzas</span></div>
+      <h1 id="screenTitle">Laboratorio de estado de esfuerzos</h1>
+      <p id="screenSubtitle">Fuerza, área y componentes sobre un plano</p>
+    </div>
+    <div class="topbar-actions">
+      <div class="status-pill" id="onlineStatus"><span></span>En línea</div>
+      <button class="action-btn" id="objectivesBtn"><span>◎</span>Objetivos</button>
+      <button class="action-btn" id="guideBtn"><span>▤</span>Guía docente</button>
+      <a class="action-btn link-btn" href="presentacion_clase2.html" target="_blank" rel="noopener"><span>▣</span>Presentación</a>
+      <button class="action-btn install-btn" id="installBtn" hidden><span>⇩</span>Instalar</button>
+      <button class="icon-btn" id="fullBtn" aria-label="Pantalla completa">⛶</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- MÓDULO 1 -->
+    <section class="screen active" data-screen="0">
+      <div class="module-grid two-col">
+        <article class="panel lesson-panel">
+          <div class="kicker">01 · EXPLORAR FUERZAS</div>
+          <h2>De la fuerza al esfuerzo</h2>
+          <p class="lead">Una fuerza interna sobre una pequeña cara puede separarse en una componente <b class="cyan">normal</b> y otra <b class="gold">cortante</b>.</p>
+          <div class="formula-pair">
+            <div class="formula-card"><span>Normal</span><strong>σ = N / A</strong><small>perpendicular al plano</small></div>
+            <div class="formula-card"><span>Cortante</span><strong>τ = V / A</strong><small>paralela al plano</small></div>
+          </div>
+          <div class="question-card">
+            <b>Prueba rápida</b>
+            <p>Duplica el área manteniendo N y V. ¿Qué ocurre con σ y τ?</p>
+            <button class="mini-btn" id="doubleAreaBtn">Duplicar A</button>
+            <div class="micro-feedback" id="areaInsight">Observa los resultados antes de responder.</div>
+          </div>
+        </article>
+
+        <article class="panel lab-panel">
+          <div class="panel-head"><div><span>LABORATORIO N–V–A</span><h3>Modifica valores y observa el elemento</h3></div><div class="live-badge">EN VIVO</div></div>
+          <div class="lab-content">
+            <div class="controls-stack">
+              <div class="control-card">
+                <div class="control-label"><label for="nRange">Fuerza normal N</label><div class="number-box"><input id="nNum" type="number" min="5" max="100" step="1" value="30"><span>kN</span></div></div>
+                <input id="nRange" type="range" min="5" max="100" step="1" value="30"><div class="range-extremes"><span>5</span><span>100 kN</span></div>
+              </div>
+              <div class="control-card">
+                <div class="control-label"><label for="vRange">Fuerza cortante V</label><div class="number-box"><input id="vNum" type="number" min="0" max="60" step="1" value="10"><span>kN</span></div></div>
+                <input id="vRange" type="range" min="0" max="60" step="1" value="10"><div class="range-extremes"><span>0</span><span>60 kN</span></div>
+              </div>
+              <div class="control-card">
+                <div class="control-label"><label for="aRange">Área A</label><div class="number-box"><input id="aNum" type="number" min="0.10" max="1.00" step="0.01" value="0.25"><span>m²</span></div></div>
+                <input id="aRange" type="range" min="0.10" max="1.00" step="0.01" value="0.25"><div class="range-extremes"><span>0.10</span><span>1.00 m²</span></div>
+              </div>
+              <div class="result-grid">
+                <div class="result-box"><span>ESFUERZO NORMAL</span><strong id="sigmaOut">120.0</strong><small>kPa</small></div>
+                <div class="result-box gold-box"><span>ESFUERZO CORTANTE</span><strong id="tauOut">40.0</strong><small>kPa</small></div>
+              </div>
+            </div>
+            <div class="interactive-canvas">
+              <svg id="forceSvg" viewBox="0 0 680 470" role="img" aria-label="Elemento de suelo con fuerza normal y cortante">
+                <defs>
+                  <filter id="glowC"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                  <pattern id="soilDots" width="38" height="38" patternUnits="userSpaceOnUse"><circle cx="7" cy="11" r="2" fill="#c89d70" opacity=".28"/><circle cx="28" cy="29" r="1.6" fill="#e8c49d" opacity=".18"/></pattern>
+                </defs>
+                <rect width="680" height="470" fill="#071522"/>
+                <rect x="55" y="46" width="570" height="365" rx="26" fill="#3c2d24" opacity=".55"/>
+                <rect x="55" y="46" width="570" height="365" rx="26" fill="url(#soilDots)"/>
+                <rect x="235" y="145" width="210" height="180" rx="14" fill="#0b263b" stroke="#f4fbff" stroke-width="4"/>
+                <line x1="235" y1="235" x2="445" y2="235" stroke="#59788c" stroke-width="3" stroke-dasharray="10 8"/>
+                <g id="normalVisual" filter="url(#glowC)"><line id="nShaft" x1="340" y1="62" x2="340" y2="126" stroke="#35c8ff" stroke-width="12" stroke-linecap="round"/><polygon id="nHead" points="340,142 319,111 361,111" fill="#35c8ff"/></g>
+                <g id="shearVisual" filter="url(#glowC)"><line id="vShaft" x1="258" y1="235" x2="340" y2="235" stroke="#ffb347" stroke-width="12" stroke-linecap="round"/><polygon id="vHead" points="362,235 329,212 329,258" fill="#ffb347"/></g>
+                <text id="nText" x="372" y="92" fill="#35c8ff" font-size="22" font-weight="900">N = 30 kN</text>
+                <text id="vText" x="270" y="282" fill="#ffb347" font-size="22" font-weight="900">V = 10 kN</text>
+                <text id="aText" x="340" y="365" fill="#fff" font-size="20" font-weight="800" text-anchor="middle">A = 0.25 m²</text>
+                <text x="340" y="434" fill="#abc0cf" font-size="16" text-anchor="middle">La longitud de las flechas responde a la magnitud de las fuerzas.</text>
+              </svg>
+            </div>
+          </div>
+          <div class="module-action"><button class="complete-btn" data-complete="0">✓ Comprendí la relación N–V–A</button><button class="next-btn" data-next>Continuar →</button></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MÓDULO 2 -->
+    <section class="screen" data-screen="1">
+      <div class="module-grid challenge-layout">
+        <article class="panel lesson-panel compact-copy">
+          <div class="kicker">02 · CONSTRUIR ELEMENTO</div>
+          <h2>Arma el estado de esfuerzos</h2>
+          <p>Selecciona una ficha y después toca el lugar donde debe ir. El objetivo es reconocer la <b>dirección respecto a cada cara</b>, no memorizar un dibujo.</p>
+          <div class="rule-card"><span class="cyan-dot"></span><b>σ</b><p>normal → perpendicular a la cara</p></div>
+          <div class="rule-card"><span class="gold-dot"></span><b>τ</b><p>cortante → paralelo a la cara</p></div>
+          <div class="score-strip"><span>ACERTADAS</span><strong id="buildScore">0 / 8</strong></div>
+          <button class="mini-btn secondary" id="resetBuildBtn">↻ Reiniciar elemento</button>
+        </article>
+
+        <article class="panel build-panel">
+          <div class="token-bank" id="tokenBank">
+            <button class="stress-token normal-token" data-token="svTop">σᵥ ↓ cara superior</button>
+            <button class="stress-token normal-token" data-token="svBottom">σᵥ ↓ cara inferior</button>
+            <button class="stress-token horizontal-token" data-token="shLeft">σₕ → cara izquierda</button>
+            <button class="stress-token horizontal-token" data-token="shRight">σₕ ← cara derecha</button>
+            <button class="stress-token shear-token" data-token="tauTop">τ → cara superior</button>
+            <button class="stress-token shear-token" data-token="tauRight">τ ↓ cara derecha</button>
+            <button class="stress-token shear-token" data-token="tauBottom">τ ← cara inferior</button>
+            <button class="stress-token shear-token" data-token="tauLeft">τ ↑ cara izquierda</button>
+          </div>
+          <div class="build-workspace">
+            <div class="stress-element" id="stressElement">
+              <div class="point-p">P</div>
+              <button class="drop-slot slot-top-normal" data-accept="svTop" aria-label="Zona normal superior">+</button>
+              <button class="drop-slot slot-bottom-normal" data-accept="svBottom" aria-label="Zona normal inferior">+</button>
+              <button class="drop-slot slot-left-normal" data-accept="shLeft" aria-label="Zona normal izquierda">+</button>
+              <button class="drop-slot slot-right-normal" data-accept="shRight" aria-label="Zona normal derecha">+</button>
+              <button class="drop-slot slot-top-shear" data-accept="tauTop" aria-label="Zona cortante superior">+</button>
+              <button class="drop-slot slot-right-shear" data-accept="tauRight" aria-label="Zona cortante derecha">+</button>
+              <button class="drop-slot slot-bottom-shear" data-accept="tauBottom" aria-label="Zona cortante inferior">+</button>
+              <button class="drop-slot slot-left-shear" data-accept="tauLeft" aria-label="Zona cortante izquierda">+</button>
+            </div>
+            <div class="build-feedback" id="buildFeedback"><b>Selecciona una ficha.</b><span>Luego toca uno de los seis símbolos + alrededor del elemento.</span></div>
+          </div>
+          <div class="module-action"><button class="complete-btn" id="buildCompleteBtn" data-complete="1" disabled>✓ Elemento completado</button><button class="next-btn" data-next>Continuar →</button></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MÓDULO 3 -->
+    <section class="screen" data-screen="2">
+      <div class="module-grid two-col orientation-layout">
+        <article class="panel orientation-copy">
+          <div class="kicker">03 · ORIENTAR EL PLANO</div>
+          <h2>El punto permanece. El plano cambia.</h2>
+          <p class="lead">Rota el plano imaginario alrededor de <b>P</b>. Hoy no usamos ecuaciones de transformación: buscamos la intuición geométrica que necesitaremos después.</p>
+          <div class="angle-control-card">
+            <div class="angle-head"><span>ÁNGULO DEL PLANO</span><strong><span id="angleOut">0</span>°</strong></div>
+            <div class="number-box wide-number"><input id="angleNum" type="number" min="0" max="90" step="1" value="0"><span>°</span></div>
+            <input id="angleRange" type="range" min="0" max="90" step="1" value="0">
+            <div class="range-extremes"><span>0°</span><span>90°</span></div>
+          </div>
+          <div class="orientation-message" id="orientationMessage"><b>0° · plano inicial</b><p>La referencia coincide con el plano horizontal.</p></div>
+          <div class="concept-check">
+            <b>¿Qué cambió al mover θ?</b>
+            <div class="choice-row">
+              <button data-orient-answer="punto">El punto P</button>
+              <button data-orient-answer="plano">La orientación del plano</button>
+              <button data-orient-answer="suelo">El tipo de suelo</button>
+            </div>
+            <div class="micro-feedback" id="orientFeedback">Selecciona una respuesta.</div>
+          </div>
+        </article>
+        <article class="panel orientation-visual-panel">
+          <svg class="orientation-svg" viewBox="0 0 720 560" role="img" aria-label="Plano imaginario rotando alrededor de un punto P">
+            <defs><filter id="oglow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+            <rect width="720" height="560" fill="#071522"/>
+            <rect x="145" y="92" width="430" height="350" rx="26" fill="#0a2032" stroke="#21445f" stroke-width="3"/>
+            <circle cx="360" cy="267" r="124" fill="none" stroke="#21445f" stroke-width="2" stroke-dasharray="10 9"/>
+            <circle cx="360" cy="267" r="10" fill="#35c8ff" filter="url(#oglow)"/>
+            <text x="378" y="260" fill="#35c8ff" font-size="22" font-weight="900">P</text>
+            <g id="planeGroup" style="transform-origin:360px 267px">
+              <line x1="205" y1="267" x2="515" y2="267" stroke="#ffb347" stroke-width="7" stroke-dasharray="16 10"/>
+              <line x1="360" y1="267" x2="360" y2="175" stroke="#35c8ff" stroke-width="9" stroke-linecap="round"/>
+              <polygon points="360,158 341,188 379,188" fill="#35c8ff"/>
+              <line x1="360" y1="267" x2="452" y2="267" stroke="#ffb347" stroke-width="9" stroke-linecap="round"/>
+              <polygon points="470,267 438,246 438,288" fill="#ffb347"/>
+              <text x="372" y="191" fill="#35c8ff" font-size="18" font-weight="900">normal al plano</text>
+              <text x="420" y="295" fill="#ffb347" font-size="18" font-weight="900">paralela</text>
+            </g>
+            <path d="M420 128 A112 112 0 0 1 484 192" fill="none" stroke="#a99cff" stroke-width="4"/>
+            <text x="490" y="165" fill="#a99cff" font-size="22" font-weight="900">θ</text>
+            <text x="360" y="492" fill="#dceaf3" font-size="18" text-anchor="middle">P sigue siendo el mismo punto del suelo.</text>
+            <text x="360" y="521" fill="#abc0cf" font-size="16" text-anchor="middle">Lo que cambia es el plano sobre el que describimos las acciones internas.</text>
+          </svg>
+          <div class="module-action"><button class="complete-btn" id="orientCompleteBtn" data-complete="2" disabled>✓ Comprendí qué cambia</button><button class="next-btn" data-next>Continuar →</button></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MÓDULO 4 -->
+    <section class="screen" data-screen="3">
+      <div class="module-grid two-col effective-layout">
+        <article class="panel effective-copy">
+          <div class="kicker">04 · TERZAGHI</div>
+          <h2>¿Quién “toma” el esfuerzo total?</h2>
+          <p class="lead">En suelo saturado, una parte del esfuerzo total se asocia al agua en los poros y la restante se transmite por el esqueleto del suelo.</p>
+          <div class="terzaghi-formula"><span>σ</span><b>=</b><span class="green">σ′</span><b>+</b><span class="blue">u</span></div>
+          <div class="control-card">
+            <div class="control-label"><label for="totalRange">Esfuerzo total σ</label><div class="number-box"><input id="totalNum" type="number" min="40" max="250" step="1" value="150"><span>kPa</span></div></div>
+            <input id="totalRange" type="range" min="40" max="250" step="1" value="150"><div class="range-extremes"><span>40</span><span>250 kPa</span></div>
+          </div>
+          <div class="control-card">
+            <div class="control-label"><label for="uRange">Presión de poros u</label><div class="number-box"><input id="uNum" type="number" min="0" max="150" step="1" value="30"><span>kPa</span></div></div>
+            <input id="uRange" type="range" min="0" max="150" step="1" value="30"><div class="range-extremes"><span>0</span><span id="uMaxLabel">150 kPa</span></div>
+          </div>
+          <div class="effective-result"><span>ESFUERZO EFECTIVO</span><strong>σ′ = <b id="effectiveOut">120</b> kPa</strong><p id="effectiveInterpretation">El esqueleto del suelo transmite 120 kPa.</p></div>
+        </article>
+        <article class="panel effective-visual-panel">
+          <div class="share-title"><span>REPARTO DEL ESFUERZO TOTAL</span><strong id="shareTotalLabel">150 kPa</strong></div>
+          <div class="share-bar"><div class="skeleton-share" id="skeletonShare"><span>Esqueleto σ′</span><b id="skeletonShareLabel">120 kPa</b></div><div class="water-share" id="waterShare"><span>Agua u</span><b id="waterShareLabel">30 kPa</b></div></div>
+          <svg id="soilEffectiveSvg" class="effective-svg" viewBox="0 0 720 430" role="img" aria-label="Partículas de suelo y agua representando esfuerzo efectivo y presión de poros">
+            <defs><radialGradient id="grainG" cx="35%" cy="30%"><stop offset="0" stop-color="#caa076"/><stop offset="1" stop-color="#68462d"/></radialGradient></defs>
+            <rect width="720" height="430" rx="24" fill="#071522"/>
+            <rect x="60" y="70" width="600" height="300" rx="28" fill="#0c3550" opacity=".78"/>
+            <g id="grainGroup"></g>
+            <g id="contactGroup"></g>
+            <text x="92" y="108" fill="#7fd9ff" font-size="17" font-weight="900">AGUA EN LOS POROS</text>
+            <text x="92" y="338" fill="#9ceab8" font-size="17" font-weight="900">CONTACTOS ENTRE GRANOS → σ′</text>
+          </svg>
+          <div class="effective-insight" id="effectiveInsight"><b>Ahora aumenta u.</b><span>Para un mismo σ, observa qué ocurre con σ′.</span></div>
+          <div class="module-action"><button class="complete-btn" data-complete="3">✓ Comprendí σ = σ′ + u</button><button class="next-btn" data-next>Ir al desafío →</button></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MÓDULO 5 -->
+    <section class="screen" data-screen="4">
+      <div class="module-grid final-layout">
+        <article class="panel final-intro">
+          <div class="kicker">05 · DESAFÍO FINAL</div>
+          <h2>Diagnostica el punto P</h2>
+          <p>Seis decisiones breves. El resultado no es una nota: te muestra qué concepto conviene revisar antes de salir.</p>
+          <div class="final-progress"><span id="quizStepLabel">Pregunta 1 de 6</span><div class="final-progress-track"><i id="quizProgress"></i></div></div>
+          <div class="final-score-mini"><span>ACERTADAS</span><strong id="quizScoreMini">0</strong></div>
+        </article>
+        <article class="panel quiz-panel">
+          <div id="quizArea"></div>
+          <div class="quiz-nav"><button class="mini-btn secondary" id="restartQuizBtn">↻ Reiniciar</button><button class="next-btn" id="quizNextBtn" disabled>Siguiente →</button></div>
+        </article>
+        <article class="panel result-summary" id="resultSummary">
+          <div class="summary-ring"><strong id="summaryPercent">0%</strong><span>dominio</span></div>
+          <div><span class="summary-kicker">RESULTADO DEL LABORATORIO</span><h3 id="summaryTitle">Completa el desafío</h3><p id="summaryText">Al terminar aparecerá una recomendación personalizada.</p><div class="topic-results" id="topicResults"></div><button class="complete-btn" id="finalCompleteBtn" data-complete="4" disabled>✓ Finalizar laboratorio</button></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mobile-footer"><button id="mobilePrev">←</button><span id="mobileCounter">1 / 5</span><button id="mobileNext">→</button></footer>
+</div>
+
+<div class="modal" id="objectivesModal" aria-hidden="true"><div class="modal-card"><button class="modal-close" data-close="objectivesModal">×</button><div class="kicker">OBJETIVOS</div><h2>Al terminar el laboratorio podrás…</h2><div class="modal-list"><div><b>1</b><span>Distinguir esfuerzo normal y cortante sobre un plano.</span></div><div><b>2</b><span>Representar componentes básicas en un elemento de suelo.</span></div><div><b>3</b><span>Explicar por qué cambiar la orientación del plano cambia la lectura del estado de esfuerzos.</span></div><div><b>4</b><span>Interpretar σ = σ′ + u sin confundir esfuerzo total, presión de poros y esfuerzo efectivo.</span></div></div></div></div>
+
+<div class="modal" id="guideModal" aria-hidden="true"><div class="modal-card guide-card"><button class="modal-close" data-close="guideModal">×</button><div class="kicker">GUÍA DOCENTE</div><h2>Uso recomendado dentro de la Clase 2</h2><div class="timeline"><div><b>45–70 min</b><span>Módulos 1 y 2: después del ejemplo guiado de N, V y A.</span></div><div><b>83–91 min</b><span>Módulo 3: reemplaza la demostración pasiva de rotación del plano por manipulación.</span></div><div><b>106–116 min</b><span>Módulo 4 y desafío: después de introducir σ = σ′ + u.</span></div></div><div class="teacher-note"><b>No adelantar transformación de esfuerzos.</b><p>El módulo 3 es intencionalmente cualitativo. El objetivo es que el estudiante comprenda “P fijo + plano distinto”, no que use todavía ecuaciones ni círculo de Mohr.</p></div><a class="presentation-link" href="presentacion_clase2.html" target="_blank" rel="noopener">Abrir presentación de la Clase 2 ↗</a></div></div>
+
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

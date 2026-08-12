@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Clase 2 · Fundaciones · Estado de esfuerzos</title>
+<style>
+:root{
+  --bg:#030e19;--panel:#081c2c;--panel2:#0b263b;--line:#21445f;
+  --ink:#f7fbff;--muted:#abc0cf;--cyan:#35c8ff;--green:#5fe29a;
+  --gold:#ffb347;--red:#ff6a55;--violet:#a99cff;--soil:#8f6849;--water:#2b8fbf
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,Segoe UI,Arial,sans-serif}
+.deck{height:100dvh;display:grid;grid-template-rows:62px 1fr 56px;background:radial-gradient(circle at 80% 0,#0d3455,transparent 35%),var(--bg)}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-color:var(--line);background:#061522e8}
+header{border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);display:grid;grid-template-columns:130px 1fr 130px;gap:18px}
+.logo{display:flex;gap:12px;align-items:center}.mark{width:38px;height:38px;border:2px solid var(--cyan);border-radius:10px;display:grid;place-items:center;color:var(--cyan);font-weight:900}.logo b{font-size:15px}.logo span{display:block;font-size:11px;color:var(--muted);letter-spacing:.14em}
+button{font:inherit;cursor:pointer}.btn{border:1px solid var(--line);background:#0c2539;color:white;border-radius:999px;padding:9px 14px;font-weight:850}.nav{height:40px;border-radius:12px}.primary{background:linear-gradient(#1780e1,#0e5aa5)}
+main{position:relative;min-height:0}.slide{position:absolute;inset:0;padding:32px 44px;display:none;overflow:hidden}.slide.active{display:grid}
+.two{grid-template-columns:.88fr 1.12fr;gap:26px;align-items:center}.full{place-items:center;text-align:center}.three{grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}.four{grid-template-columns:repeat(4,1fr);gap:14px;align-items:stretch}
+.k{color:var(--cyan);font-size:13px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}h1{font-size:clamp(42px,5vw,74px);line-height:1.02;letter-spacing:-.045em;margin:0 0 18px}h2{font-size:clamp(32px,4.1vw,56px);line-height:1.06;letter-spacing:-.035em;margin:0 0 18px}h3{font-size:25px;margin:0 0 10px}p{font-size:20px;line-height:1.46;color:#deebf4;margin:0 0 16px}
+.card{border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#0b263b,#071827);padding:24px;box-shadow:0 24px 70px #0005}.compact{padding:18px}.soft{background:#0a2032}.center{text-align:center}.muted{color:var(--muted)}
+.fragment{opacity:0;transform:translateY(18px);transition:.42s ease}.fragment.show{opacity:1;transform:none}
+.path{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px;align-items:center}.path span{padding:11px 15px;border:1px solid var(--line);border-radius:13px;background:#102a41;font-weight:900}.path b{color:var(--gold)}
+.formula{font-family:Georgia,serif;font-size:clamp(48px,6vw,82px);line-height:1;text-align:center}.formula.small{font-size:42px}.formula.tiny{font-size:34px}.big{font-size:68px;font-weight:950;color:var(--green);letter-spacing:-.04em}
+.call{border-left:5px solid var(--gold);background:#10283e;border-radius:13px;padding:15px 18px;margin-top:16px;font-size:18px;line-height:1.4}.warn{border-left-color:var(--red)}.ok{border-left-color:var(--green)}.info{border-left-color:var(--cyan)}
+.def{display:grid;grid-template-columns:120px 1fr;gap:14px;border-bottom:1px solid #24465f;padding:13px 0}.def b{color:var(--cyan);font-size:21px}.def span{font-size:18px;color:#d6e5ee;line-height:1.4}
+.steps{display:grid;gap:11px}.step{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:13px;border:1px solid var(--line);background:#0a2032;border-radius:15px}.step > b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#176ab2;color:#fff;font-size:17px;line-height:1}.step span b{width:auto;height:auto;border-radius:0;display:inline;background:none;color:inherit;font-size:inherit;line-height:inherit}.step span{font-size:18px;line-height:1.4;color:#e0edf5}
+.badge{display:inline-block;padding:7px 11px;border-radius:999px;background:#0e3049;border:1px solid #2e5f80;color:#dff5ff;font-weight:850;font-size:14px}.gold{color:var(--gold)}.cyan{color:var(--cyan)}.green{color:var(--green)}.red{color:var(--red)}
+.progress{height:8px;background:#0c263b;border:1px solid #1f4059;border-radius:99px;overflow:hidden}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--green));transition:.25s}.counter{color:var(--muted);text-align:center}
+.notes{position:absolute;right:24px;top:74px;width:430px;max-height:calc(100vh - 150px);overflow:auto;background:#061625f2;border:1px solid var(--line);border-radius:18px;padding:18px;display:none;z-index:50;box-shadow:0 24px 80px #0008}.notes.open{display:block}.notes h4{margin:0 0 10px;color:var(--cyan)}.notes p{font-size:15px;line-height:1.42}
+.visual{border:1px solid var(--line);border-radius:24px;background:#071522;min-height:515px;overflow:hidden;position:relative;box-shadow:inset 0 0 45px #0004}.visual svg{width:100%;height:100%;display:block}
+.mini-visual{border:1px solid var(--line);border-radius:18px;background:#071522;overflow:hidden;min-height:170px}.mini-visual svg{width:100%;height:100%;display:block}
+.timebar{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:22px}.timeblock{border:1px solid var(--line);border-radius:16px;padding:14px;background:#0a2032;text-align:left}.timeblock b{display:block;color:var(--cyan);font-size:20px;margin-bottom:5px}.timeblock span{color:#d7e6ef;font-size:15px;line-height:1.35}
+.obj{display:grid;grid-template-rows:145px auto 1fr;gap:10px}.obj .num{font-size:48px;font-weight:950;color:var(--cyan)}
+.exercise-bank{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin-top:14px}.exercise-item{border:1px solid var(--line);background:#0a2032;border-radius:16px;padding:14px}.exercise-item b{color:var(--cyan)}.exercise-item span{display:block;color:#dceaf3;font-size:17px;line-height:1.34;margin-top:5px}
+.table{width:100%;border-collapse:collapse;margin-top:12px;font-size:17px}.table th,.table td{border:1px solid #24465f;padding:9px}.table th{color:var(--cyan);background:#0d2539}
+.lab-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:20px;align-items:stretch}.controls{display:grid;gap:13px}.control{background:#0a2032;border:1px solid var(--line);border-radius:14px;padding:13px}.control label{display:flex;justify-content:space-between;font-weight:850;margin-bottom:8px}.control input[type=range]{width:100%;accent-color:#35c8ff}.readouts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.readout{border-radius:14px;padding:15px;background:#0e3049;border:1px solid #2e5f80;text-align:center}.readout b{font-size:28px;color:var(--green)}.readout span{display:block;color:#cfe2ee;font-size:14px;margin-top:4px}
+.quiz{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.quiz .card{min-height:235px}.answer{margin-top:10px;border-top:1px solid #24465f;padding-top:10px;color:#dcecf6;font-size:17px}
+.rotate-wrap{display:grid;grid-template-columns:1fr .9fr;gap:22px;align-items:center}.rotate-control{padding:18px;border:1px solid var(--line);border-radius:18px;background:#0a2032}.rotate-control input{width:100%;accent-color:#ffb347}.angle{font-size:42px;font-weight:950;color:var(--gold)}
+.water-compare{display:grid;grid-template-columns:1fr 1fr;gap:16px}.water-card{border:1px solid var(--line);border-radius:20px;background:#071522;padding:16px}.water-card h3{font-size:22px}.water-card p{font-size:17px}
+@keyframes floatArrow{0%,100%{transform:translateY(-7px)}50%{transform:translateY(12px)}}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes dash{to{stroke-dashoffset:-60}}
+.load-arrow{animation:floatArrow 1.2s ease-in-out infinite}.stresspulse{animation:pulse 1.5s ease-in-out infinite}.dash{stroke-dasharray:14 10;animation:dash 1s linear infinite}
+
+@media(max-height:820px) and (min-width:901px){
+  .slide{padding:22px 34px}
+  .two{gap:20px}
+  h1{font-size:clamp(38px,4.2vw,62px);margin-bottom:12px}
+  h2{font-size:clamp(28px,3.35vw,46px);margin-bottom:12px}
+  h3{font-size:22px}
+  p{font-size:17px;line-height:1.38;margin-bottom:11px}
+  .k{font-size:12px;margin-bottom:7px}
+  .steps{gap:7px}
+  .step{padding:9px 11px;grid-template-columns:34px 1fr;gap:9px}
+  .step > b{width:31px;height:31px;font-size:15px}
+  .step span{font-size:15.5px;line-height:1.32}
+  .call{font-size:15.5px;line-height:1.34;padding:11px 14px;margin-top:10px}
+  .def{padding:9px 0}.def b{font-size:18px}.def span{font-size:16px}
+  .formula.small{font-size:36px}.formula.tiny{font-size:29px}
+  .visual{min-height:425px}
+  .mini-visual{min-height:150px}
+  .legend-box{padding:9px 11px;margin-top:9px}.legend-box p{font-size:14.5px;margin:4px 0}
+  .split-note{gap:8px;margin-top:8px}
+  .eq-card{gap:7px;margin-top:9px}.eq-row{padding:9px 11px}
+  .compare-strip{gap:7px;margin-top:8px}.compare-strip .card{padding:11px;min-height:108px}
+  .caption{font-size:13.5px}
+  .table{font-size:15px}.table th,.table td{padding:7px}
+}
+
+@media(max-width:900px){.slide,.two,.three,.four,.lab-grid,.rotate-wrap,.water-compare,.quiz{grid-template-columns:1fr;padding:18px;overflow:auto}.visual{min-height:410px}.timebar{grid-template-columns:1fr 1fr}.exercise-bank{grid-template-columns:1fr}h1{font-size:36px}h2{font-size:30px}p{font-size:17px}footer{grid-template-columns:80px 1fr 80px;padding:0 10px}}
+
+.inline-grid{display:grid;gap:12px}.split-note{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.mini-list{margin:10px 0 0 0;padding-left:20px;color:#dbe8f1;font-size:17px;line-height:1.45}.mini-list li{margin:6px 0}.eq-card{display:grid;gap:10px;margin-top:14px}.eq-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;border:1px solid var(--line);background:#0a2032;border-radius:14px;padding:12px 14px}.eq-row b{color:var(--cyan)}.microtag{display:inline-block;padding:5px 9px;border-radius:999px;background:#13344e;border:1px solid #2e5f80;color:#d8eefc;font-size:13px;font-weight:800;margin-right:6px}.legend-box{border:1px solid var(--line);border-radius:16px;background:#0c2234;padding:12px 14px;margin-top:12px}.legend-box p{font-size:16px;margin:6px 0}.caption{font-size:15px;color:#b7cad7;line-height:1.4}.compare-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.compare-strip .card{padding:16px;min-height:140px}.narrow p{font-size:18px}.
+</style>
+</head>
+<body>
+<div class="deck">
+<header>
+  <div class="logo"><div class="mark">F</div><div><b>FUNDACIONES · CLASE 2</b><span>ESTADO DE ESFUERZOS · 120 MIN</span></div></div>
+  <div style="display:flex;gap:10px"><button class="btn" id="notesBtn">Notas docente</button><button class="btn" id="fullBtn">Pantalla completa</button></div>
+</header>
+<main>
+
+<section class="slide active two" data-note="0–7 min. Recupera la Clase 1 con una sola pregunta: ya calculamos esfuerzo vertical, pero ¿eso describe todo lo que ocurre alrededor de un punto? No adelantes fórmulas de transformación todavía.">
+  <div>
+    <div class="k">Apertura</div>
+    <h1>En un punto del suelo,<br>¿actúa un solo esfuerzo?</h1>
+    <p>En la clase anterior seguimos la carga hasta el terreno y calculamos esfuerzo vertical. Hoy veremos que, dentro del suelo, un punto puede estar sometido simultáneamente a <b class="cyan">esfuerzos normales</b> y <b class="gold">cortantes</b>.</p>
+    <div class="path fragment"><span>σᵥ</span><b>+</b><span>σₕ</span><b>+</b><span>τ</span><b>→</b><span>estado de esfuerzos</span></div>
+  </div>
+  <div class="visual">
+    <svg viewBox="0 0 800 540" aria-label="Cimentación y elemento de suelo con esfuerzos">
+      <defs>
+        <linearGradient id="soilG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b7350"/><stop offset="1" stop-color="#4c3527"/></linearGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <rect width="800" height="540" fill="#071522"/>
+      <rect x="70" y="105" width="660" height="62" rx="12" fill="#c4cbd0"/><rect x="300" y="45" width="200" height="70" rx="10" fill="#9ba7ae"/>
+      <rect x="55" y="167" width="690" height="330" rx="10" fill="url(#soilG)"/>
+      <g opacity=".22" fill="#f0d0a0"><circle cx="145" cy="215" r="5"/><circle cx="250" cy="245" r="6"/><circle cx="570" cy="220" r="5"/><circle cx="665" cy="325" r="7"/><circle cx="185" cy="395" r="6"/><circle cx="545" cy="435" r="5"/></g>
+      <g class="stresspulse" opacity=".8"><ellipse cx="400" cy="270" rx="210" ry="95" fill="#ffb347" opacity=".16"/><ellipse cx="400" cy="325" rx="270" ry="135" fill="#35c8ff" opacity=".10"/></g>
+      <rect x="347" y="295" width="106" height="106" fill="#0b263b" stroke="#fff" stroke-width="3"/>
+      <g stroke-linecap="round" filter="url(#glow)">
+        <g stroke="#35c8ff" stroke-width="8" class="load-arrow"><line x1="400" y1="225" x2="400" y2="286"/><polygon points="400,292 382,267 418,267" fill="#35c8ff"/></g>
+        <g stroke="#35c8ff" stroke-width="8"><line x1="400" y1="470" x2="400" y2="410"/><polygon points="400,404 382,429 418,429" fill="#35c8ff"/></g>
+        <g stroke="#5fe29a" stroke-width="8"><line x1="280" y1="348" x2="338" y2="348"/><polygon points="344,348 319,330 319,366" fill="#5fe29a"/></g>
+        <g stroke="#5fe29a" stroke-width="8"><line x1="520" y1="348" x2="462" y2="348"/><polygon points="456,348 481,330 481,366" fill="#5fe29a"/></g>
+        <g stroke="#ffb347" stroke-width="7"><line x1="352" y1="318" x2="352" y2="372"/><polygon points="352,383 338,360 366,360" fill="#ffb347"/></g>
+        <g stroke="#ffb347" stroke-width="7"><line x1="448" y1="378" x2="448" y2="324"/><polygon points="448,313 434,336 462,336" fill="#ffb347"/></g>
+      </g>
+      <text x="420" y="245" fill="#35c8ff" font-size="24" font-weight="900">σᵥ</text>
+      <text x="535" y="340" fill="#5fe29a" font-size="24" font-weight="900">σₕ</text>
+      <text x="465" y="390" fill="#ffb347" font-size="24" font-weight="900">τ</text>
+      <text x="400" y="520" fill="#cfe3ee" font-size="18" text-anchor="middle">Un mismo punto puede requerir varias componentes para describirse.</text>
+    </svg>
+  </div>
+</section>
+
+<section class="slide full" data-note="7–10 min. Explica la ruta temporal para que los estudiantes sepan qué se espera. Mantén el ritmo: concepto → ejemplo → manipulación → práctica.">
+  <div class="card" style="max-width:1180px;width:100%">
+    <div class="k">Ruta de la clase · 2 horas</div>
+    <h2>Hoy construiremos el estado de esfuerzos, paso a paso.</h2>
+    <div class="timebar">
+      <div class="timeblock fragment"><b>0–20 min</b><span>Activación y definición de esfuerzo en un punto.</span></div>
+      <div class="timeblock fragment"><b>20–45 min</b><span>Esfuerzo normal, cortante y elemento diferencial.</span></div>
+      <div class="timeblock fragment"><b>45–70 min</b><span>Ejemplo guiado + laboratorio interactivo.</span></div>
+      <div class="timeblock fragment"><b>70–95 min</b><span>Estado σᵥ–σₕ–τ y orientación de planos.</span></div>
+      <div class="timeblock fragment"><b>95–120 min</b><span>Introducción a esfuerzo efectivo + práctica y cierre.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide three" data-note="10–14 min. Lee los objetivos rápidamente; vuelve a ellos al final. El objetivo 3 es una introducción, no el tratamiento completo del nivel freático, que queda para la siguiente clase.">
+  <div class="card obj"><div class="mini-visual"><svg viewBox="0 0 300 145"><rect width="300" height="145" fill="#071522"/><rect x="115" y="38" width="70" height="70" fill="#0b263b" stroke="#fff" stroke-width="3"/><line x1="150" y1="10" x2="150" y2="34" stroke="#35c8ff" stroke-width="8"/><polygon points="150,38 138,22 162,22" fill="#35c8ff"/><line x1="80" y1="73" x2="110" y2="73" stroke="#5fe29a" stroke-width="8"/><polygon points="115,73 99,61 99,85" fill="#5fe29a"/></svg></div><div><span class="num">1</span><h3>Identificar</h3></div><p>Distinguir esfuerzos <b>normales</b> y <b>cortantes</b> sobre un plano.</p></div>
+  <div class="card obj"><div class="mini-visual"><svg viewBox="0 0 300 145"><rect width="300" height="145" fill="#071522"/><rect x="95" y="28" width="110" height="90" fill="#0b263b" stroke="#fff" stroke-width="3"/><text x="150" y="82" fill="#35c8ff" text-anchor="middle" font-size="26" font-weight="900">P</text><text x="150" y="107" fill="#cfe3ee" text-anchor="middle" font-size="15">σᵥ, σₕ, τ</text></svg></div><div><span class="num">2</span><h3>Representar</h3></div><p>Construir un <b>elemento de esfuerzos</b> y leer sus componentes.</p></div>
+  <div class="card obj"><div class="mini-visual"><svg viewBox="0 0 300 145"><rect width="300" height="145" fill="#071522"/><rect x="30" y="25" width="240" height="90" rx="10" fill="#5e4636"/><rect x="30" y="78" width="240" height="37" fill="#2b8fbf" opacity=".72"/><line x1="30" y1="78" x2="270" y2="78" stroke="#35c8ff" stroke-width="3" stroke-dasharray="8 6"/><text x="150" y="66" fill="#fff" text-anchor="middle" font-size="18">σ total</text><text x="150" y="103" fill="#fff" text-anchor="middle" font-size="18">u y σ′</text></svg></div><div><span class="num">3</span><h3>Conectar</h3></div><p>Comprender por qué el agua introduce la idea de <b>presión de poros</b> y <b>esfuerzo efectivo</b>.</p></div>
+</section>
+
+<section class="slide two" data-note="14–20 min. Recuperación cuantitativa. Pide que calculen 72 kPa antes de mostrar la respuesta. Luego pregunta: ¿ese número dice algo sobre esfuerzos horizontales o cortantes? La respuesta es no.">
+  <div>
+    <div class="k">Conexión con la Clase 1</div>
+    <h2>σᵥ = γz es importante… pero no cuenta toda la historia.</h2>
+    <p>Para un suelo homogéneo con <b>γ = 18 kN/m³</b>, a una profundidad de <b>4 m</b>:</p>
+    <div class="formula small fragment">σᵥ = 18 × 4 = <span class="green">72 kPa</span></div>
+    <div class="call info fragment">Ese valor describe una <b>componente vertical normal</b>. Aún no sabemos qué ocurre sobre otros planos que atraviesan el mismo punto.</div>
+  </div>
+  <div class="visual">
+    <svg viewBox="0 0 800 540"><rect width="800" height="540" fill="#071522"/><rect x="110" y="60" width="580" height="420" rx="16" fill="#73543d"/><g stroke="#35c8ff" stroke-width="4" stroke-dasharray="10 8"><line x1="145" y1="140" x2="655" y2="140"/><line x1="145" y1="230" x2="655" y2="230"/><line x1="145" y1="320" x2="655" y2="320"/><line x1="145" y1="410" x2="655" y2="410"/></g><text x="675" y="145" fill="#cfe3ee" font-size="17">1 m</text><text x="675" y="235" fill="#cfe3ee" font-size="17">2 m</text><text x="675" y="325" fill="#cfe3ee" font-size="17">3 m</text><text x="675" y="415" fill="#fff" font-size="19" font-weight="900">4 m</text><circle cx="400" cy="410" r="11" fill="#ffb347"/><text x="425" y="418" fill="#ffb347" font-size="22" font-weight="900">P</text><g class="load-arrow" stroke="#35c8ff" stroke-width="10"><line x1="400" y1="340" x2="400" y2="392"/><polygon points="400,405 380,378 420,378" fill="#35c8ff"/></g><text x="400" y="500" fill="#fff" font-size="24" text-anchor="middle">σᵥ(P) = 72 kPa</text></svg>
+  </div>
+</section>
+
+<section class="slide two" data-note="20–27 min. Definición formal pero accesible: el esfuerzo es una medida local asociada a fuerzas internas sobre un plano imaginario. Enfatiza que el plano importa.">
+  <div>
+    <div class="k">Concepto 1</div>
+    <h2>¿Qué significa “esfuerzo en un punto”?</h2>
+    <p>Cuando “cortamos” mentalmente el suelo con un <b>plano imaginario</b>, las partículas de un lado ejercen acciones internas sobre las del otro. El esfuerzo es la forma de <b>medir localmente</b> esa interacción.</p>
+    <div class="steps">
+      <div class="step fragment"><b>1</b><span><b>Es local:</b> no describe todo el macizo, sino lo que ocurre alrededor de un punto <b>P</b>.</span></div>
+      <div class="step fragment"><b>2</b><span><b>Depende del plano:</b> el mismo punto puede verse distinto si cambiamos la orientación del plano considerado.</span></div>
+      <div class="step fragment"><b>3</b><span><b>Proviene de fuerzas internas:</b> no observamos partículas aisladas, sino la interacción entre porciones vecinas del suelo.</span></div>
+    </div>
+    <div class="call ok fragment"><b>Idea útil:</b> primero pensamos en una pequeña cara de área ΔA y una fuerza interna resultante; luego expresamos esa acción como esfuerzo sobre esa cara.</div>
+    <div class="eq-card fragment">
+      <div class="eq-row"><span>Componente normal promedio</span><b>σ ≈ ΔN / ΔA</b></div>
+      <div class="eq-row"><span>Componente cortante promedio</span><b>τ ≈ ΔV / ΔA</b></div>
+    </div>
+  </div>
+  <div class="visual">
+    <svg viewBox="0 0 800 540" aria-label="Plano imaginario y fuerzas internas en un punto del suelo">
+      <defs>
+        <filter id="glow2"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <rect width="800" height="540" fill="#071522"/>
+      <path d="M88 104 L710 104 L654 454 L142 454 Z" fill="#74543d"/>
+      <g opacity=".20" fill="#f1d2ab">
+        <circle cx="176" cy="153" r="6"/><circle cx="282" cy="190" r="5"/><circle cx="566" cy="166" r="6"/><circle cx="624" cy="300" r="7"/><circle cx="336" cy="360" r="6"/><circle cx="226" cy="402" r="5"/><circle cx="494" cy="382" r="4"/><circle cx="610" cy="215" r="5"/>
+      </g>
+      <line x1="250" y1="420" x2="560" y2="125" stroke="#ffb347" stroke-width="6" stroke-dasharray="14 10"/>
+      <circle cx="405" cy="272" r="12" fill="#35c8ff"/>
+      <text x="426" y="280" fill="#35c8ff" font-size="24" font-weight="900">P</text>
+      <rect x="505" y="122" width="180" height="42" rx="12" fill="#0c2539" stroke="#ffb347" stroke-width="2"/><text x="595" y="149" fill="#ffb347" font-size="19" font-weight="900" text-anchor="middle">plano imaginario</text>
+      <g filter="url(#glow2)">
+        <line x1="338" y1="338" x2="386" y2="292" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+        <polygon points="394,285 381,311 368,297" fill="#ffffff"/>
+        <line x1="472" y1="208" x2="424" y2="254" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+        <polygon points="416,261 429,235 442,249" fill="#ffffff"/>
+      </g>
+      <text x="286" y="358" fill="#ffffff" font-size="19">acción interna</text>
+      <text x="478" y="198" fill="#ffffff" font-size="19">reacción interna</text>
+      <rect x="64" y="390" width="210" height="92" rx="16" fill="#0c2539" stroke="#21445f" stroke-width="2"/>
+      <text x="82" y="420" fill="#35c8ff" font-size="18" font-weight="900">Lectura del esquema</text>
+      <text x="82" y="446" fill="#dce9f2" font-size="15">• El punto P está dentro del suelo.</text>
+      <text x="82" y="468" fill="#dce9f2" font-size="15">• El plano define la orientación del análisis.</text>
+    </svg>
+  </div>
+</section>
+
+<section class="slide two" data-note="27–36 min. Define normal y cortante a partir de la dirección relativa al plano. Usa N y V como resultantes sobre una cara. Aclara que aquí usamos esfuerzo promedio sobre una pequeña cara para construir intuición.">
+  <div>
+    <div class="k">Concepto 2</div>
+    <h2>Normal y cortante: la dirección lo cambia todo.</h2>
+    <div class="def"><b>σ</b><span><b>Esfuerzo normal:</b> actúa <b>perpendicular</b> al plano. En compresión, tiende a acercar las partículas.</span></div>
+    <div class="def"><b>τ</b><span><b>Esfuerzo cortante:</b> actúa <b>paralelo</b> al plano. Tiende a producir deslizamiento relativo.</span></div>
+    <div class="formula tiny fragment">σ = N/A &nbsp;&nbsp;&nbsp; τ = V/A</div>
+    <div class="split-note fragment">
+      <div class="call"><b>Ojo:</b> “perpendicular” y “paralelo” son con respecto al <b>plano</b>, no con respecto al dibujo o al piso del salón.</div>
+      <div class="call info"><b>Unidades:</b> si N y V están en <b>kN</b> y el área en <b>m²</b>, entonces σ y τ quedan en <b>kPa</b>.</div>
+    </div>
+    <div class="legend-box fragment">
+      <p><span class="microtag">σ &gt; 0</span> compresión (convención usada en esta clase).</p>
+      <p><span class="microtag">τ</span> no “aplasta”: intenta desplazar una cara respecto a la otra.</p>
+    </div>
+  </div>
+  <div class="visual">
+    <svg viewBox="0 0 800 540" aria-label="Comparación entre esfuerzo normal y cortante">
+      <rect width="800" height="540" fill="#071522"/>
+      <rect x="68" y="88" width="286" height="354" rx="22" fill="#0b263b" stroke="#21445f" stroke-width="3"/>
+      <rect x="446" y="88" width="286" height="354" rx="22" fill="#0b263b" stroke="#21445f" stroke-width="3"/>
+      <text x="211" y="130" fill="#35c8ff" font-size="25" font-weight="900" text-anchor="middle">Componente normal</text>
+      <text x="589" y="130" fill="#ffb347" font-size="25" font-weight="900" text-anchor="middle">Componente cortante</text>
+      <rect x="138" y="190" width="146" height="120" rx="12" fill="#102c41" stroke="#ffffff" stroke-width="4"/>
+      <line x1="138" y1="250" x2="284" y2="250" stroke="#77a1bc" stroke-width="3" stroke-dasharray="10 8"/>
+      <g stroke="#35c8ff" stroke-width="10" stroke-linecap="round">
+        <line x1="211" y1="150" x2="211" y2="210"/><polygon points="211,223 192,194 230,194" fill="#35c8ff"/>
+        <line x1="211" y1="350" x2="211" y2="290"/><polygon points="211,277 192,306 230,306" fill="#35c8ff"/>
+      </g>
+      <text x="210" y="390" fill="#dceaf3" font-size="18" text-anchor="middle">La fuerza entra perpendicular al plano.</text>
+      <rect x="516" y="190" width="146" height="120" rx="12" fill="#102c41" stroke="#ffffff" stroke-width="4"/>
+      <line x1="516" y1="250" x2="662" y2="250" stroke="#77a1bc" stroke-width="3" stroke-dasharray="10 8"/>
+      <g stroke="#ffb347" stroke-width="10" stroke-linecap="round">
+        <line x1="532" y1="250" x2="622" y2="250"/><polygon points="638,250 608,230 608,270" fill="#ffb347"/>
+        <line x1="646" y1="190" x2="646" y2="248"/><polygon points="646,262 626,232 666,232" fill="#ffb347"/>
+      </g>
+      <text x="589" y="390" fill="#dceaf3" font-size="18" text-anchor="middle">La acción es tangencial al plano.</text>
+      <text x="401" y="500" fill="#cfe3ee" font-size="19" text-anchor="middle">La misma cara puede recibir simultáneamente una componente normal y otra cortante.</text>
+    </svg>
+  </div>
+</section>
+
+<section class="slide two" data-note="36–45 min. Ejemplo guiado. Haz que los estudiantes calculen primero individualmente 1 minuto y luego muestra los pasos. Revisa unidades.">
+  <div>
+    <div class="k">Ejemplo guiado 1</div>
+    <h2>Una pequeña cara dentro del suelo recibe N y V.</h2>
+    <p>Sobre un plano de área <b>A = 0.25 m²</b> actúan una fuerza <b>N = 30 kN</b> perpendicular al plano y una fuerza <b>V = 10 kN</b> paralela.</p>
+    <div class="steps">
+      <div class="step fragment"><b>1</b><span><b>Identifica la dirección:</b> N produce <b class="cyan">σ</b> y V produce <b class="gold">τ</b>.</span></div>
+      <div class="step fragment"><b>2</b><span><b>Calcula el esfuerzo normal:</b> σ = N/A = 30/0.25 = <b class="green">120 kPa</b>.</span></div>
+      <div class="step fragment"><b>3</b><span><b>Calcula el esfuerzo cortante:</b> τ = V/A = 10/0.25 = <b class="gold">40 kPa</b>.</span></div>
+      <div class="step fragment"><b>4</b><span><b>Interpreta:</b> la misma cara está comprimida y, al mismo tiempo, presenta tendencia al deslizamiento.</span></div>
+    </div>
+    <div class="call info fragment"><b>Chequeo de unidades:</b> kN/m² = kPa. Si cambias el área y mantienes N o V, el esfuerzo cambia inversamente.</div>
+  </div>
+  <div class="visual">
+    <svg viewBox="0 0 800 540" aria-label="Ejemplo guiado de esfuerzo normal y cortante">
+      <rect width="800" height="540" fill="#071522"/>
+      <rect x="72" y="72" width="656" height="396" rx="24" fill="#081b2a" stroke="#21445f" stroke-width="3"/>
+      <rect x="220" y="165" width="360" height="220" rx="14" fill="#0b263b" stroke="#fff" stroke-width="4"/>
+      <line x1="220" y1="275" x2="580" y2="275" stroke="#d6c27a" stroke-width="4" stroke-dasharray="10 7"/>
+      <g stroke="#35c8ff" stroke-width="11" stroke-linecap="round"><line x1="400" y1="75" x2="400" y2="245"/><polygon points="400,260 378,228 422,228" fill="#35c8ff"/></g>
+      <text x="430" y="118" fill="#35c8ff" font-size="25" font-weight="900">N = 30 kN</text>
+      <g stroke="#ffb347" stroke-width="11" stroke-linecap="round"><line x1="290" y1="275" x2="515" y2="275"/><polygon points="535,275 500,252 500,298" fill="#ffb347"/></g>
+      <text x="308" y="322" fill="#ffb347" font-size="25" font-weight="900">V = 10 kN</text>
+      <rect x="86" y="117" width="108" height="74" rx="14" fill="#0e3049" stroke="#2e5f80" stroke-width="2"/>
+      <text x="140" y="148" fill="#ffffff" font-size="17" text-anchor="middle">A</text>
+      <text x="140" y="172" fill="#ffffff" font-size="20" font-weight="900" text-anchor="middle">0.25 m²</text>
+      <rect x="88" y="235" width="218" height="62" rx="14" fill="#0c2539" stroke="#35c8ff" stroke-width="2"/>
+      <text x="108" y="261" fill="#cfe3ee" font-size="16">σ = 30 / 0.25</text><text x="286" y="261" fill="#5fe29a" font-size="17" font-weight="900" text-anchor="end">120 kPa</text>
+      <rect x="88" y="318" width="218" height="62" rx="14" fill="#0c2539" stroke="#ffb347" stroke-width="2"/>
+      <text x="108" y="344" fill="#cfe3ee" font-size="16">τ = 10 / 0.25</text><text x="286" y="344" fill="#ffb347" font-size="17" font-weight="900" text-anchor="end">40 kPa</text>
+      <text x="400" y="440" fill="#dceaf3" font-size="19" text-anchor="middle">Lectura física: compresión + deslizamiento relativo potencial.</text>
+    </svg>
+  </div>
+</section>
+
+<section class="slide two" data-note="45–53 min. Construye la notación. En 2D usamos ejes x–z. No es necesario introducir tensor formal todavía. Muestra que cada cara puede tener componente normal y tangencial.">
+  <div>
+    <div class="k">Elemento diferencial</div>
+    <h2>Un elemento pequeño ayuda a organizar las componentes.</h2>
+    <p>En dos dimensiones solemos representar una porción muy pequeña del suelo mediante un <b>elemento cuadrado</b>. En cada cara aparecen fuerzas internas que podemos descomponer en componente <b class="cyan">normal</b> y <b class="gold">cortante</b>.</p>
+    <div class="steps">
+      <div class="step fragment"><b>1</b><span>Las caras opuestas muestran <b>pares de acciones</b> compatibles con el equilibrio del elemento.</span></div>
+      <div class="step fragment"><b>2</b><span>En esta clase usamos la lectura <b>σᵥ, σₕ y τ</b> como notación pedagógica inicial.</span></div>
+      <div class="step fragment"><b>3</b><span>Más adelante refinaremos esta representación con <b>rotación de esfuerzos</b> y <b>esfuerzos principales</b>.</span></div>
+    </div>
+    <div class="legend-box fragment"><p><span class="microtag">Cara horizontal</span> suele destacar la componente vertical normal.</p><p><span class="microtag">Cara vertical</span> permite visualizar la componente horizontal normal.</p></div>
+  </div>
+  <div class="visual">
+    <svg viewBox="0 0 800 540" aria-label="Elemento diferencial con ejes y componentes">
+      <rect width="800" height="540" fill="#071522"/>
+      <line x1="400" y1="80" x2="400" y2="460" stroke="#21445f" stroke-width="2" stroke-dasharray="10 10"/>
+      <line x1="180" y1="270" x2="620" y2="270" stroke="#21445f" stroke-width="2" stroke-dasharray="10 10"/>
+      <rect x="285" y="155" width="230" height="230" rx="10" fill="#0b263b" stroke="#ffffff" stroke-width="4"/>
+      <text x="528" y="392" fill="#dceaf3" font-size="20">cara vertical</text>
+      <text x="520" y="150" fill="#dceaf3" font-size="20">cara horizontal</text>
+      <g stroke="#35c8ff" stroke-width="11" stroke-linecap="round">
+        <line x1="400" y1="80" x2="400" y2="142"/><polygon points="400,156 380,126 420,126" fill="#35c8ff"/>
+        <line x1="400" y1="460" x2="400" y2="398"/><polygon points="400,384 380,414 420,414" fill="#35c8ff"/>
+        <line x1="200" y1="270" x2="270" y2="270"/><polygon points="284,270 256,250 256,290" fill="#35c8ff"/>
+        <line x1="600" y1="270" x2="530" y2="270"/><polygon points="516,270 544,250 544,290" fill="#35c8ff"/>
+      </g>
+      <g stroke="#ffb347" stroke-width="9" stroke-linecap="round">
+        <line x1="302" y1="145" x2="378" y2="145"/><polygon points="392,145 362,126 362,164" fill="#ffb347"/>
+        <line x1="498" y1="395" x2="422" y2="395"/><polygon points="408,395 438,376 438,414" fill="#ffb347"/>
+        <line x1="525" y1="170" x2="525" y2="246"/><polygon points="525,260 506,230 544,230" fill="#ffb347"/>
+        <line x1="275" y1="370" x2="275" y2="294"/><polygon points="275,280 256,310 294,310" fill="#ffb347"/>
+      </g>
+      <text x="438" y="116" fill="#35c8ff" font-size="22" font-weight="900">σᵥ</text>
+      <text x="564" y="258" fill="#35c8ff" font-size="22" font-weight="900">σₕ</text>
+      <text x="546" y="190" fill="#ffb347" font-size="21" font-weight="900">τ</text>
+      <text x="398" y="493" fill="#cfe3ee" font-size="17" text-anchor="middle">El elemento es un recurso local para describir</text><text x="398" y="515" fill="#cfe3ee" font-size="17" text-anchor="middle">el estado de esfuerzos alrededor de P.</text>
+    </svg>
+  </div>
+</section>
+
+<section class="slide two" data-note="53–59 min. Convención pedagógica: en geotecnia se suele representar compresión como positiva. Advierte que algunos textos de mecánica de sólidos usan otras convenciones. El objetivo es consistencia.">
+  <div>
+    <div class="k">Convención de signos</div>
+    <h2>Antes de calcular, acordemos cómo leer las flechas.</h2>
+    <div class="call ok"><b>En esta clase:</b> tomaremos los esfuerzos normales de <b>compresión como positivos</b>, una convención frecuente en geotecnia.</div>
+    <p class="fragment">Las flechas normales apuntando <b>hacia el elemento</b> representan compresión.</p>
+    <p class="fragment">Los cortantes se representan en pares sobre caras opuestas para conservar el equilibrio del elemento.</p>
+    <div class="call warn fragment">Lo más importante no es memorizar un dibujo aislado, sino mantener una convención coherente durante todo el problema.</div>
+  </div>
+  <div class="visual"><svg viewBox="0 0 800 540"><rect width="800" height="540" fill="#071522"/><rect x="300" y="170" width="200" height="200" fill="#0b263b" stroke="#fff" stroke-width="4"/><g stroke="#35c8ff" stroke-width="10"><line x1="400" y1="80" x2="400" y2="155"/><polygon points="400,168 380,138 420,138" fill="#35c8ff"/><line x1="400" y1="460" x2="400" y2="385"/><polygon points="400,372 380,402 420,402" fill="#35c8ff"/><line x1="210" y1="270" x2="285" y2="270"/><polygon points="298,270 268,250 268,290" fill="#35c8ff"/><line x1="590" y1="270" x2="515" y2="270"/><polygon points="502,270 532,250 532,290" fill="#35c8ff"/></g><text x="400" y="505" fill="#35c8ff" font-size="24" font-weight="900" text-anchor="middle">Compresión positiva</text><text x="400" y="275" fill="#fff" font-size="22" font-weight="900" text-anchor="middle">elemento</text></svg></div>
+</section>
+
+<section class="slide full" data-note="59–70 min. Laboratorio. Deja que varios estudiantes propongan valores. Pregunta qué sucede al duplicar A manteniendo N y V: ambos esfuerzos se reducen a la mitad. Usa esto como recuperación de la Clase 1.">
+  <div class="card" style="width:min(1180px,96vw)">
+    <div class="k">Laboratorio interactivo</div>
+    <h2>Modifica fuerza y área. Observa σ y τ.</h2>
+    <div class="lab-grid">
+      <div class="controls">
+        <div class="control"><label><span>Fuerza normal N</span><span id="nVal">30 kN</span></label><input id="nRange" type="range" min="5" max="100" value="30" step="5"></div>
+        <div class="control"><label><span>Fuerza cortante V</span><span id="vVal">10 kN</span></label><input id="vRange" type="range" min="0" max="60" value="10" step="2"></div>
+        <div class="control"><label><span>Área A</span><span id="aVal">0.25 m²</span></label><input id="aRange" type="range" min="0.10" max="1.00" value="0.25" step="0.05"></div>
+        <div class="readouts"><div class="readout"><b id="sigVal">120</b><span>σ (kPa)</span></div><div class="readout"><b id="tauVal">40</b><span>τ (kPa)</span></div></div>
+      </div>
+      <div class="mini-visual" style="min-height:340px"><svg id="labSvg" viewBox="0 0 680 360"><defs><filter id="labGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="680" height="360" fill="#071522"/><rect x="220" y="95" width="240" height="170" rx="14" fill="#0b263b" stroke="#fff" stroke-width="4"/><line x1="220" y1="180" x2="460" y2="180" stroke="#ffb347" stroke-width="4" stroke-dasharray="10 8" opacity="0.8"/><g id="normalArrow" filter="url(#labGlow)"><line id="normalShaft" x1="340" y1="32" x2="340" y2="82" stroke="#35c8ff" stroke-width="12" stroke-linecap="round"/><polygon id="normalHead" points="340,98 320,70 360,70" fill="#35c8ff"/></g><g id="shearArrow" filter="url(#labGlow)"><line id="shearShaft" x1="245" y1="180" x2="325" y2="180" stroke="#ffb347" stroke-width="12" stroke-linecap="round"/><polygon id="shearHead" points="350,180 318,158 318,202" fill="#ffb347"/></g><text id="labNText" x="372" y="55" fill="#35c8ff" font-size="22" font-weight="900">N = 30 kN</text><text id="labVText" x="286" y="225" fill="#ffb347" font-size="22" font-weight="900">V = 10 kN</text><text id="labAText" x="340" y="320" fill="#fff" font-size="21" font-weight="900" text-anchor="middle">A = 0.25 m²</text></svg></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide two" data-note="70–77 min. Da los tres valores y pide a los estudiantes dibujar el elemento en papel antes de revelar. No calculan transformación; solo representación e interpretación.">
+  <div>
+    <div class="k">Estado de esfuerzos</div>
+    <h2>Un punto P puede describirse con varias componentes.</h2>
+    <p>Supón que en un punto del terreno se conocen:</p>
+    <div class="formula tiny">σᵥ = <span class="cyan">90</span> kPa<br>σₕ = <span class="green">45</span> kPa<br>τ = <span class="gold">20</span> kPa</div>
+    <div class="call fragment">La tarea no es sumar 90 + 45 + 20. Son <b>componentes con direcciones diferentes</b>.</div>
+  </div>
+  <div class="visual"><svg viewBox="0 0 800 540" aria-label="Diagrama limpio del estado de esfuerzos en un punto"><defs><filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="800" height="540" fill="#071522"/><rect x="24" y="24" width="752" height="492" rx="26" fill="none" stroke="#17324a" stroke-width="2"/><text x="60" y="68" fill="#abc0cf" font-size="20" font-weight="800">Elemento de suelo en P</text><text x="60" y="94" fill="#6f8aa0" font-size="15">Cada color representa una componente distinta del estado de esfuerzos.</text><line x1="390" y1="108" x2="390" y2="432" stroke="#21445f" stroke-width="2" stroke-dasharray="10 10"/><line x1="228" y1="270" x2="552" y2="270" stroke="#21445f" stroke-width="2" stroke-dasharray="10 10"/><rect x="300" y="180" width="180" height="180" rx="6" fill="#0d263a" stroke="#ffffff" stroke-width="4"/><circle cx="390" cy="270" r="4.5" fill="#ffffff"/><text x="403" y="277" fill="#ffffff" font-size="21" font-weight="900">P</text><g filter="url(#softGlow)"><g stroke="#35c8ff" stroke-width="12" stroke-linecap="round"><line x1="390" y1="95" x2="390" y2="158"/><line x1="390" y1="445" x2="390" y2="382"/></g><polygon points="390,172 372,142 408,142" fill="#35c8ff"/><polygon points="390,368 372,398 408,398" fill="#35c8ff"/><g stroke="#5fe29a" stroke-width="12" stroke-linecap="round"><line x1="140" y1="270" x2="258" y2="270"/><line x1="640" y1="270" x2="522" y2="270"/></g><polygon points="272,270 244,251 244,289" fill="#5fe29a"/><polygon points="508,270 536,251 536,289" fill="#5fe29a"/><g stroke="#ffb347" stroke-width="9" stroke-linecap="round"><line x1="300" y1="168" x2="370" y2="168"/><line x1="480" y1="372" x2="410" y2="372"/><line x1="492" y1="180" x2="492" y2="250"/><line x1="288" y1="360" x2="288" y2="290"/></g><polygon points="384,168 354,149 354,187" fill="#ffb347"/><polygon points="396,372 426,353 426,391" fill="#ffb347"/><polygon points="492,264 473,234 511,234" fill="#ffb347"/><polygon points="288,276 269,306 307,306" fill="#ffb347"/></g><g><rect x="548" y="88" width="176" height="56" rx="14" fill="#0c2539" stroke="#35c8ff" stroke-width="2"/><text x="566" y="112" fill="#35c8ff" font-size="18" font-weight="900">σᵥ = 90 kPa</text><text x="566" y="132" fill="#d8eaf8" font-size="14">Esfuerzo normal vertical</text><line x1="548" y1="116" x2="430" y2="116" stroke="#35c8ff" stroke-width="2.5" stroke-dasharray="8 6"/></g><g><rect x="548" y="214" width="176" height="56" rx="14" fill="#0c2539" stroke="#5fe29a" stroke-width="2"/><text x="566" y="238" fill="#5fe29a" font-size="18" font-weight="900">σₕ = 45 kPa</text><text x="566" y="258" fill="#d8eaf8" font-size="14">Esfuerzo normal horizontal</text><line x1="548" y1="242" x2="525" y2="242" stroke="#5fe29a" stroke-width="2.5" stroke-dasharray="8 6"/></g><g><rect x="548" y="340" width="176" height="56" rx="14" fill="#0c2539" stroke="#ffb347" stroke-width="2"/><text x="566" y="364" fill="#ffb347" font-size="18" font-weight="900">τ = 20 kPa</text><text x="566" y="384" fill="#d8eaf8" font-size="14">Componente cortante</text><line x1="548" y1="368" x2="502" y2="368" stroke="#ffb347" stroke-width="2.5" stroke-dasharray="8 6"/></g><g><rect x="62" y="408" width="196" height="70" rx="16" fill="#0c2539" stroke="#21445f" stroke-width="2"/><circle cx="84" cy="432" r="6" fill="#35c8ff"/><text x="98" y="437" fill="#dceaf3" font-size="15">Normal vertical</text><circle cx="84" cy="454" r="6" fill="#5fe29a"/><text x="98" y="459" fill="#dceaf3" font-size="15">Normal horizontal</text><circle cx="176" cy="443" r="6" fill="#ffb347"/><text x="190" y="448" fill="#dceaf3" font-size="15">Cortante</text></g></svg></div>
+</section>
+
+<section class="slide two" data-note="77–83 min. Ejemplo guiado 2. Pide lectura verbal: qué componente domina, si hay cortante, y qué representa cada par de flechas. No introducir todavía círculo de Mohr.">
+  <div>
+    <div class="k">Ejemplo guiado 2</div>
+    <h2>¿Cómo se interpreta el elemento?</h2>
+    <div class="steps">
+      <div class="step fragment"><b>1</b><span><b>σᵥ = 90 kPa:</b> compresión normal vertical.</span></div>
+      <div class="step fragment"><b>2</b><span><b>σₕ = 45 kPa:</b> compresión normal horizontal.</span></div>
+      <div class="step fragment"><b>3</b><span><b>τ = 20 kPa:</b> existe una componente que tiende a producir deslizamiento relativo.</span></div>
+      <div class="step fragment"><b>4</b><span>El estado es <b>multiaxial</b>: un único número no lo describe completamente.</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="k">Pregunta de comprensión</div>
+    <h3>¿Cuál afirmación es correcta?</h3>
+    <p class="fragment">A. El esfuerzo total es 155 kPa.</p>
+    <p class="fragment">B. Solo importa σᵥ.</p>
+    <p class="fragment"><b class="green">C. Las tres magnitudes son componentes distintas del estado de esfuerzos.</b></p>
+    <div class="call ok fragment">No se suman directamente porque actúan con orientaciones diferentes.</div>
+  </div>
+</section>
+
+<section class="slide full" data-note="83–91 min. Vista previa de rotación. El control solo debe generar intuición: al cambiar el plano, cambia la descomposición normal/cortante. Di explícitamente que las ecuaciones de transformación se trabajarán después.">
+  <div class="card" style="width:min(1150px,96vw)">
+    <div class="k">Vista previa · orientación del plano</div>
+    <h2>El punto es el mismo. El plano cambia.</h2>
+    <div class="rotate-wrap">
+      <div class="mini-visual" style="min-height:365px"><svg viewBox="0 0 620 380" aria-label="Rotación del plano y cambio de descomposición"><rect width="620" height="380" fill="#071522"/><circle cx="310" cy="185" r="88" fill="none" stroke="#17324a" stroke-width="2" stroke-dasharray="8 8"/><rect x="205" y="80" width="210" height="210" rx="12" fill="#0b263b" stroke="#fff" stroke-width="4"/><circle cx="310" cy="185" r="8" fill="#35c8ff"/><text x="324" y="176" fill="#35c8ff" font-size="18" font-weight="900">P</text><path d="M360 111 A70 70 0 0 1 404 156" fill="none" stroke="#ffb347" stroke-width="4"/><polygon points="409,160 392,148 398,170" fill="#ffb347"/><text x="410" y="126" fill="#ffb347" font-size="20" font-weight="900">θ</text><g id="planeGroup" style="transform-origin:310px 185px"><line x1="165" y1="185" x2="455" y2="185" stroke="#ffb347" stroke-width="6" stroke-dasharray="14 9"/><line x1="310" y1="185" x2="310" y2="115" stroke="#35c8ff" stroke-width="8"/><polygon points="310,103 294,128 326,128" fill="#35c8ff"/><line x1="310" y1="185" x2="380" y2="185" stroke="#ffb347" stroke-width="8"/><polygon points="394,185 368,168 368,202" fill="#ffb347"/></g><text x="205" y="72" fill="#cfe3ee" font-size="18">plano considerado</text><text x="310" y="345" fill="#cfe3ee" font-size="19" text-anchor="middle">Al rotar el plano, cambia la mezcla entre componente normal y cortante.</text></svg></div>
+      <div class="rotate-control"><div class="angle"><span id="angleVal">0</span>°</div><p>Rota el plano imaginario alrededor del mismo punto <b>P</b>. Observa que no cambia el punto, sino la manera de descomponer la interacción interna.</p><input id="angleRange" type="range" min="0" max="90" value="0" step="5"><div class="compare-strip"><div class="card compact"><span class="badge">Si θ = 0°</span><p class="caption">La referencia coincide con el plano inicial.</p></div><div class="card compact"><span class="badge">Si θ aumenta</span><p class="caption">Parte de la interacción cambia de “normal” a “cortante”.</p></div><div class="card compact"><span class="badge">Más adelante</span><p class="caption">Esto se formaliza con rotación de esfuerzos y círculo de Mohr.</p></div></div><div class="call info">Hoy buscamos <b>intuición geométrica</b>. Aún no resolveremos las ecuaciones de transformación.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide full" data-note="91–95 min. Idea conceptual central. Haz que la repitan en sus propias palabras. Esta diapositiva sirve como puente a rotación de esfuerzos y círculo de Mohr más adelante.">
+  <div class="card" style="max-width:1000px">
+    <div class="k">Idea clave</div>
+    <h2>Mismo punto ≠ mismas componentes en todos los planos.</h2>
+    <p>Al cambiar la orientación del plano que atraviesa P, puede cambiar cuánto de la interacción interna aparece como <b class="cyan">normal</b> y cuánto como <b class="gold">cortante</b>.</p>
+    <div class="formula small fragment">P fijo + plano distinto → σ y τ distintos</div>
+    <div class="call ok fragment">Esta es la razón por la que más adelante necesitaremos <b>rotación de esfuerzos</b> y <b>esfuerzos principales</b>.</div>
+  </div>
+</section>
+
+<section class="slide two" data-note="95–101 min. Introducción al esfuerzo efectivo. No profundices aún en perfiles hidrostáticos. La meta es distinguir qué parte del esfuerzo total es soportada por el esqueleto del suelo y qué parte aparece como presión del agua.">
+  <div>
+    <div class="k">Puente a la Clase 3</div>
+    <h2>¿Qué cambia cuando los poros contienen agua?</h2>
+    <p>Si el suelo está saturado, el esfuerzo total <b>σ</b> no es soportado exclusivamente por los granos. Una parte puede asociarse al <b>agua en los poros</b>, y la parte restante al <b>esqueleto del suelo</b>.</p>
+    <div class="formula small fragment">σ = σ′ + u</div>
+    <div class="steps">
+      <div class="step fragment"><b>σ</b><span><b>Esfuerzo total:</b> efecto combinado que “llega” al punto.</span></div>
+      <div class="step fragment"><b>u</b><span><b>Presión de poros:</b> parte del esfuerzo asociada al agua entre los vacíos.</span></div>
+      <div class="step fragment"><b>σ′</b><span><b>Esfuerzo efectivo:</b> parte transmitida por el esqueleto mineral; es central en el comportamiento del suelo.</span></div>
+    </div>
+    <div class="call ok fragment"><b>Lectura física:</b> la ecuación no es un truco algebraico; es una separación conceptual entre lo que toma el agua y lo que realmente “sostiene” el armazón del suelo.</div>
+  </div>
+  <div class="visual"><svg viewBox="0 0 800 540" aria-label="Esfuerzo total, presión de poros y esfuerzo efectivo"><rect width="800" height="540" fill="#071522"/><rect x="88" y="82" width="624" height="376" rx="20" fill="#72523c"/><rect x="88" y="268" width="624" height="190" fill="#2b8fbf" opacity=".68"/><line x1="88" y1="268" x2="712" y2="268" stroke="#35c8ff" stroke-width="4" stroke-dasharray="12 8"/><text x="696" y="254" fill="#35c8ff" font-size="17" text-anchor="end">nivel freático</text><g opacity=".20" fill="#e9d1b1"><circle cx="180" cy="182" r="8"/><circle cx="246" cy="332" r="8"/><circle cx="332" cy="188" r="7"/><circle cx="412" cy="332" r="9"/><circle cx="548" cy="186" r="8"/><circle cx="610" cy="330" r="8"/></g><circle cx="404" cy="360" r="13" fill="#ffb347"/><text x="428" y="367" fill="#fff" font-size="20">P</text><g stroke="#ffffff" stroke-width="8" stroke-linecap="round"><line x1="404" y1="42" x2="404" y2="118"/><polygon points="404,132 385,102 423,102" fill="#ffffff"/></g><g stroke="#35c8ff" stroke-width="8" stroke-linecap="round"><line x1="368" y1="420" x2="368" y2="386"/><polygon points="368,374 350,401 386,401" fill="#35c8ff"/></g><g stroke="#5fe29a" stroke-width="8" stroke-linecap="round"><line x1="440" y1="420" x2="440" y2="392"/><polygon points="440,380 422,407 458,407" fill="#5fe29a"/></g><text x="428" y="76" fill="#ffffff" font-size="22" font-weight="900">σ</text><text x="390" y="437" fill="#35c8ff" font-size="22" font-weight="900">u</text><text x="458" y="437" fill="#5fe29a" font-size="22" font-weight="900">σ′</text><rect x="522" y="96" width="152" height="116" rx="18" fill="#0c2539" stroke="#21445f" stroke-width="2"/><text x="540" y="124" fill="#ffffff" font-size="18" font-weight="900">Descomposición</text><text x="540" y="152" fill="#dceaf3" font-size="15">Total = aporte del agua</text><text x="540" y="174" fill="#dceaf3" font-size="15">+ aporte del esqueleto</text><text x="540" y="198" fill="#5fe29a" font-size="16" font-weight="900">σ′ = σ − u</text><text x="404" y="492" fill="#cfe3ee" font-size="17" text-anchor="middle">σ′ es clave porque representa la interacción transmitida</text><text x="404" y="514" fill="#cfe3ee" font-size="17" text-anchor="middle">por el esqueleto del suelo.</text></svg></div>
+</section>
+
+<section class="slide two" data-note="101–106 min. Contraste seco/saturado. Aclara que en suelo seco idealizado u≈0; en presencia de agua la presión de poros puede ser diferente de cero. Los perfiles detallados se verán la próxima clase.">
+  <div>
+    <div class="k">Interpretación física</div>
+    <h2>El agua no “desaparece” del balance de esfuerzos.</h2>
+    <p>Dos puntos con el mismo <b>esfuerzo total σ</b> pueden comportarse distinto si cambia la <b>presión de poros u</b>. Por eso, conocer solamente σ puede ser insuficiente cuando existe agua.</p>
+    <div class="compare-strip fragment">
+      <div class="card compact"><span class="badge">Suelo seco idealizado</span><p class="caption">u ≈ 0 y, por tanto, <b>σ′ ≈ σ</b>.</p></div>
+      <div class="card compact"><span class="badge">Suelo saturado</span><p class="caption">u &gt; 0 y una parte del esfuerzo total la “toma” el agua.</p></div>
+      <div class="card compact"><span class="badge">Consecuencia</span><p class="caption">El suelo puede ofrecer menor resistencia efectiva si σ′ disminuye.</p></div>
+    </div>
+    <div class="call info fragment">Esta distinción será clave cuando estudiemos <b>nivel freático</b>, <b>perfiles de esfuerzo</b> y más adelante <b>resistencia al corte</b>.</div>
+  </div>
+  <div class="water-compare">
+    <div class="water-card fragment"><h3>Suelo seco idealizado</h3><div class="formula tiny">u ≈ 0</div><p>Entonces, aproximadamente:</p><div class="formula tiny green">σ′ ≈ σ</div><p class="caption">La mayor parte del esfuerzo se transmite entre los granos del suelo.</p></div>
+    <div class="water-card fragment"><h3>Suelo saturado</h3><div class="formula tiny">u &gt; 0</div><p>Una parte del esfuerzo total corresponde a presión de poros:</p><div class="formula tiny gold">σ′ = σ − u</div><p class="caption">Cuanto mayor sea u, menor puede resultar σ′ para un mismo σ.</p></div>
+  </div>
+</section>
+
+<section class="slide two" data-note="106–112 min. Ejemplo guiado 3, deliberadamente simple. La próxima clase se dedicará a calcular u con profundidad y nivel freático. Aquí solo usan valores dados.">
+  <div>
+    <div class="k">Ejemplo guiado 3</div>
+    <h2>La misma σ, diferente u.</h2>
+    <p>En dos puntos se tiene <b>σ = 120 kPa</b>. Compara qué ocurre cuando cambia la presión de poros.</p>
+    <table class="table fragment">
+      <tr><th>Punto</th><th>σ (kPa)</th><th>u (kPa)</th><th>σ′ = σ − u (kPa)</th></tr>
+      <tr><td>A</td><td>120</td><td>0</td><td><b class="green">120</b></td></tr>
+      <tr><td>B</td><td>120</td><td>45</td><td><b class="gold">75</b></td></tr>
+    </table>
+    <div class="steps">
+      <div class="step fragment"><b>1</b><span>En <b>A</b>, toda la acción se transmite esencialmente al esqueleto del suelo.</span></div>
+      <div class="step fragment"><b>2</b><span>En <b>B</b>, el agua aporta parte del esfuerzo total, por lo que el esqueleto recibe menos.</span></div>
+      <div class="step fragment"><b>3</b><span>Conclusión: para igual σ, un mayor <b>u</b> produce un menor <b>σ′</b>.</span></div>
+    </div>
+  </div>
+  <div class="card center narrow"><div class="k">Pregunta de cierre</div><h3>¿Cuál punto tiene mayor σ′?</h3><div class="big fragment">A</div><p class="fragment">Porque su presión de poros es menor.</p><div class="call ok fragment">Esta comparación explica por qué el agua puede modificar significativamente el comportamiento mecánico del suelo.</div></div>
+</section>
+
+<section class="slide full" data-note="112–116 min. Actividad de tres minicasos. Pide respuesta rápida por parejas. Revela una a una. No busques resolución extensa: es una comprobación de comprensión.">
+  <div class="card" style="width:min(1180px,96vw)">
+    <div class="k">Actividad guiada</div>
+    <h2>Identifica qué componente estás viendo.</h2>
+    <div class="quiz">
+      <div class="card compact"><span class="badge">Caso 1</span><p>Una fuerza de 24 kN actúa <b>perpendicular</b> a un plano de 0.20 m².</p><div class="answer fragment"><b>Normal:</b> σ = 24/0.20 = <span class="green">120 kPa</span>.</div></div>
+      <div class="card compact"><span class="badge">Caso 2</span><p>Una fuerza de 9 kN actúa <b>paralela</b> a un plano de 0.30 m².</p><div class="answer fragment"><b>Cortante:</b> τ = 9/0.30 = <span class="gold">30 kPa</span>.</div></div>
+      <div class="card compact"><span class="badge">Caso 3</span><p>En P, σ = 150 kPa y u = 55 kPa.</p><div class="answer fragment"><b>Efectivo:</b> σ′ = <span class="green">95 kPa</span>.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide two" data-note="116–118 min. Errores frecuentes. Pide que identifiquen cuál han cometido alguna vez. Mantén esta diapositiva rápida.">
+  <div>
+    <div class="k">Errores frecuentes</div>
+    <h2>Cuatro confusiones que debemos evitar.</h2>
+    <div class="steps">
+      <div class="step fragment"><b>1</b><span>Sumar σᵥ + σₕ + τ como si fueran la misma magnitud escalar.</span></div>
+      <div class="step fragment"><b>2</b><span>Confundir perpendicular con paralelo al identificar σ y τ.</span></div>
+      <div class="step fragment"><b>3</b><span>Olvidar dividir por el área o mezclar kN con N sin conversión.</span></div>
+      <div class="step fragment"><b>4</b><span>Confundir esfuerzo total σ con esfuerzo efectivo σ′.</span></div>
+    </div>
+  </div>
+  <div class="card"><div class="k">Regla de lectura</div><h3>Antes de usar una fórmula, pregunta:</h3><p class="fragment">1. ¿Sobre qué <b>plano</b> estoy trabajando?</p><p class="fragment">2. ¿La fuerza es <b>perpendicular</b> o <b>paralela</b>?</p><p class="fragment">3. ¿Estoy hablando de σ, τ, u o σ′?</p><div class="call ok fragment">Nombrar bien la magnitud evita buena parte de los errores.</div></div>
+</section>
+
+<section class="slide full" data-note="Banco para clase/tarea. Si quedan 2–3 min, asigna 1 y 2 en aula y deja los demás para práctica independiente. Las preguntas 7–8 son conceptuales para preparar la siguiente clase.">
+  <div class="card" style="width:min(1180px,96vw)">
+    <div class="k">Banco de ejercicios</div>
+    <h2>Práctica: de la fuerza al estado de esfuerzos.</h2>
+    <div class="exercise-bank">
+      <div class="exercise-item fragment"><b>1. Normal</b><span>N = 45 kN sobre A = 0.30 m². Calcula σ.</span></div>
+      <div class="exercise-item fragment"><b>2. Cortante</b><span>V = 16 kN sobre A = 0.40 m². Calcula τ.</span></div>
+      <div class="exercise-item fragment"><b>3. Combinado</b><span>N = 54 kN y V = 18 kN sobre A = 0.30 m². Calcula σ y τ.</span></div>
+      <div class="exercise-item fragment"><b>4. Área</b><span>¿Qué área se requiere para que N = 60 kN produzca σ = 100 kPa?</span></div>
+      <div class="exercise-item fragment"><b>5. Representación</b><span>Dibuja un elemento con σᵥ = 110 kPa, σₕ = 50 kPa y τ = 15 kPa.</span></div>
+      <div class="exercise-item fragment"><b>6. Interpretación</b><span>Explica por qué σᵥ, σₕ y τ no se suman directamente.</span></div>
+      <div class="exercise-item fragment"><b>7. Efectivo</b><span>Si σ = 180 kPa y u = 65 kPa, calcula σ′.</span></div>
+      <div class="exercise-item fragment"><b>8. Contexto</b><span>Dos puntos tienen σ = 150 kPa; u₁ = 20 y u₂ = 70 kPa. ¿Cuál tiene mayor σ′ y por qué?</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide full" data-note="118–120 min. Ticket de salida. Pide respuesta oral o escrita en una frase. Debe aparecer la idea de componentes y orientación del plano.">
+  <div class="card" style="max-width:1000px">
+    <div class="k">Ticket de salida</div>
+    <h2>¿Por qué conocer solamente σᵥ no basta para describir completamente el estado de esfuerzos en un punto?</h2>
+    <p class="fragment">Porque en ese punto pueden existir otras componentes normales y cortantes, y su valor depende del plano considerado.</p>
+    <div class="call ok fragment"><b>Próxima clase:</b> esfuerzo total, presión de poros y esfuerzo efectivo con nivel freático y perfiles de profundidad.</div>
+  </div>
+</section>
+
+</main>
+<aside class="notes" id="notes"><h4>Notas del docente</h4><p id="noteText"></p></aside>
+<footer><button class="btn nav" id="prev">◀</button><div><div class="counter" id="counter"></div><div class="progress"><div class="bar" id="bar"></div></div></div><button class="btn nav primary" id="next">▶</button></footer>
+</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];let idx=0;
+const prev=document.getElementById('prev'),next=document.getElementById('next'),bar=document.getElementById('bar'),counter=document.getElementById('counter'),notes=document.getElementById('notes'),noteText=document.getElementById('noteText');
+function frags(){return [...slides[idx].querySelectorAll('.fragment')]}
+function show(){slides.forEach((s,i)=>s.classList.toggle('active',i===idx));bar.style.width=((idx+1)/slides.length*100)+'%';counter.textContent=(idx+1)+' / '+slides.length;prev.disabled=idx===0;noteText.textContent=slides[idx].dataset.note||'';}
+function fwd(){const f=frags().find(x=>!x.classList.contains('show'));if(f){f.classList.add('show');return}if(idx<slides.length-1){idx++;show()}}
+function back(){const fs=frags().filter(x=>x.classList.contains('show'));if(fs.length){fs.at(-1).classList.remove('show');return}if(idx>0){idx--;show()}}
+prev.onclick=back;next.onclick=fwd;
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();fwd()}if(e.key==='ArrowLeft'){e.preventDefault();back()}if(e.key==='n')notes.classList.toggle('open')});
+document.getElementById('notesBtn').onclick=()=>notes.classList.toggle('open');
+document.getElementById('fullBtn').onclick=()=>document.documentElement.requestFullscreen?.();
+
+// Laboratorio N-V-A
+const nR=document.getElementById('nRange'),vR=document.getElementById('vRange'),aR=document.getElementById('aRange');
+function updateLab(){
+  const N=+nR.value,V=+vR.value,A=+aR.value;
+  document.getElementById('nVal').textContent=N+' kN';document.getElementById('vVal').textContent=V+' kN';document.getElementById('aVal').textContent=A.toFixed(2)+' m²';
+  document.getElementById('sigVal').textContent=(N/A).toFixed(1);document.getElementById('tauVal').textContent=(V/A).toFixed(1);
+  document.getElementById('labNText').textContent='N = '+N+' kN';document.getElementById('labVText').textContent='V = '+V+' kN';document.getElementById('labAText').textContent='A = '+A.toFixed(2)+' m²';
+  const nScale=Math.min(52,N*0.52);
+  const nTip=58+nScale;
+  const nBase=nTip-28;
+  document.getElementById('normalShaft').setAttribute('y1',32);
+  document.getElementById('normalShaft').setAttribute('y2',nBase);
+  document.getElementById('normalHead').setAttribute('points',`340,${nTip} 320,${nBase} 360,${nBase}`);
+
+  const vScale=Math.min(115,V*2.2);
+  const vTip=270+vScale;
+  const vBase=vTip-30;
+  document.getElementById('shearShaft').setAttribute('x1',245);
+  document.getElementById('shearShaft').setAttribute('x2',vBase);
+  document.getElementById('shearHead').setAttribute('points',`${vTip},180 ${vBase},158 ${vBase},202`);
+}
+[nR,vR,aR].forEach(el=>el.addEventListener('input',updateLab));updateLab();
+
+// Vista previa de rotación del plano
+const angR=document.getElementById('angleRange'),angV=document.getElementById('angleVal'),pg=document.getElementById('planeGroup');
+function updateAngle(){const a=+angR.value;angV.textContent=a;pg.style.transform=`rotate(${a}deg)`;}
+angR.addEventListener('input',updateAngle);updateAngle();
+show();
+</script>
+</body>
+</html>
